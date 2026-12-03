@@ -9,6 +9,7 @@ import com.veeteq.auth.authservice.rest.dto.UserRegistrationDto;
 import com.veeteq.auth.authservice.rest.dto.UserResponseDto;
 import com.veeteq.auth.authservice.rest.dto.UserRoleDto;
 import com.veeteq.auth.authservice.rest.dto.UserUpdateDto;
+import com.veeteq.auth.authservice.security.RateLimiterService;
 import com.veeteq.auth.authservice.service.AdminService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -30,6 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(AdminController.class)
 @AutoConfigureMockMvc(addFilters = false)
+@ActiveProfiles("test")
 public class AdminControllerTest {
 
     @Autowired
@@ -40,6 +43,9 @@ public class AdminControllerTest {
 
     @MockitoBean
     private AuthUserMapper authUserMapper;
+
+    @MockitoBean
+    private RateLimiterService rateLimiterService;
 
     @Autowired
     private ObjectMapper objectMapper;

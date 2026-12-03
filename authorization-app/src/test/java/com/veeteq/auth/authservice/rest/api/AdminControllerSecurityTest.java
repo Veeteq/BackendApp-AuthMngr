@@ -8,6 +8,7 @@ import com.veeteq.auth.authservice.mapper.AuthUserMapper;
 import com.veeteq.auth.authservice.rest.dto.UserResponseDto;
 import com.veeteq.auth.authservice.rest.dto.UserRoleDto;
 import com.veeteq.auth.authservice.rest.dto.UserRolesDto;
+import com.veeteq.auth.authservice.security.RateLimiterService;
 import com.veeteq.auth.authservice.service.AdminService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -43,6 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(AdminController.class)
 @Import(WebSecurityConfig.class)
 @TestPropertySource(properties = { "app.api.base-path=/api" })
+@ActiveProfiles("test")
 public class AdminControllerSecurityTest {
 
     @Autowired
@@ -57,8 +60,8 @@ public class AdminControllerSecurityTest {
     @MockitoBean
     private JwtDecoder jwtDecoder;
 
-    //@MockitoBean
-    //private Converter<Jwt, JwtAuthenticationToken> jwtAuthenticationTokenConverter;
+    @MockitoBean
+    private RateLimiterService rateLimiterService;
 
     @Autowired
     private ObjectMapper objectMapper;
