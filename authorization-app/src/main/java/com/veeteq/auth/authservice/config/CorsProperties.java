@@ -1,15 +1,17 @@
 package com.veeteq.auth.authservice.config;
 
-import java.util.List;
-
 import org.springframework.boot.context.properties.ConfigurationProperties;
+
+import java.util.List;
 
 @ConfigurationProperties(prefix = "app.cors")
 public class CorsProperties {
     private List<String> allowedOrigins;
     private List<String> allowedMethods;
     private List<String> allowedHeaders;
+    private List<String> exposedHeaders;
     private Boolean allowCredentials = true;
+    private Long maxAge = 3600L;
 
     public List<String> getAllowedOrigins() {
         return allowedOrigins;
@@ -35,11 +37,27 @@ public class CorsProperties {
         this.allowedHeaders = allowedHeaders;
     }
 
+    public List<String> getExposedHeaders() {
+        return exposedHeaders;
+    }
+
+    public void setExposedHeaders(List<String> exposedHeaders) {
+        this.exposedHeaders = exposedHeaders;
+    }
+
     public Boolean getAllowCredentials() {
         return allowCredentials;
     }
 
     public void setAllowCredentials(Boolean allowCredentials) {
         this.allowCredentials = allowCredentials;
+    }
+
+    public Long getMaxAge() {
+        return maxAge;
+    }
+
+    public void setMaxAge(Long maxAge) {
+        this.maxAge = maxAge;
     }
 }
