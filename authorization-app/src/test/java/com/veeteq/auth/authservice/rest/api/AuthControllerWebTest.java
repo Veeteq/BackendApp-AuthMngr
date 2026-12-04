@@ -7,6 +7,7 @@ import com.veeteq.auth.authservice.entity.RefreshToken;
 import com.veeteq.auth.authservice.exception.GlobalExceptionAdvice;
 import com.veeteq.auth.authservice.mapper.AuthUserMapper;
 import com.veeteq.auth.authservice.rest.dto.LoginRequestDto;
+import com.veeteq.auth.authservice.security.RateLimiterService;
 import com.veeteq.auth.authservice.service.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -44,6 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(AuthController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @Import({JacksonProblemConfig.class, GlobalExceptionAdvice.class})
+@ActiveProfiles("test")
 public class AuthControllerWebTest {
 
     private static final String USERNAME = "jmclane";
@@ -83,6 +86,9 @@ public class AuthControllerWebTest {
 
     @MockitoBean
     private AuthUserMapper authUserMapper;
+
+    @MockitoBean
+    private RateLimiterService rateLimiterService;
 
     @Value("${app.api.base-path}/auth")
     private String baseUrl;

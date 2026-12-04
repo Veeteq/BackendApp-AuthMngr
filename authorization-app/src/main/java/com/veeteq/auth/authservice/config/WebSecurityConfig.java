@@ -2,6 +2,7 @@ package com.veeteq.auth.authservice.config;
 
 import java.util.Collection;
 
+import com.veeteq.auth.authservice.security.RateLimitingFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
@@ -16,11 +17,18 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity(proxyTargetClass = true)
 public class WebSecurityConfig {
+
+    private final RateLimitingFilter rateLimitingFilter;
+
+    public WebSecurityConfig(RateLimitingFilter rateLimitingFilter) {
+        this.rateLimitingFilter = rateLimitingFilter;
+    }
 
     @Bean
     public Converter<Jwt, JwtAuthenticationToken> jwtAuthenticationTokenConverter() {
@@ -47,6 +55,9 @@ public class WebSecurityConfig {
                         .anyRequest().authenticated())
                 .headers(headers -> headers.frameOptions(fo -> fo.sameOrigin()))
                 //.exceptionHandling(e -> e.authenticationEntryPoint(null))
+
+                // Rejestracja filtra Rate Limiting przed filtrem uwierzytelniania
+                .addFilterBefore(rateLimitingFilter, UsernamePasswordAuthenticationFilter.class)
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
                         .decoder(jwtDecoder)
                         .jwtAuthenticationConverter(jwtAuthenticationTokenConverter)));
