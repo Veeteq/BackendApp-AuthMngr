@@ -4,6 +4,7 @@ import com.veeteq.auth.authservice.entity.AuthUser;
 import com.veeteq.auth.authservice.entity.UserRole;
 import com.veeteq.auth.authservice.exception.UserNotFoundException;
 import com.veeteq.auth.authservice.repository.AuthUserRepository;
+import com.veeteq.auth.authservice.security.SecurityAuditLogger;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,9 +18,11 @@ import java.util.Set;
 public class AdminService {
 
     private final AuthUserRepository authUserRepository;
+    private final SecurityAuditLogger securityAuditLogger;
 
-    public AdminService(AuthUserRepository authUserRepository) {
+    public AdminService(AuthUserRepository authUserRepository, SecurityAuditLogger securityAuditLogger) {
         this.authUserRepository = authUserRepository;
+        this.securityAuditLogger = securityAuditLogger;
     }
 
     @Transactional(readOnly = true)
@@ -43,24 +46,31 @@ public class AdminService {
         user.setEnabled(enabled);
         return authUserRepository.save(user);
     }
+
     @Transactional
     public void deleteById(Long id) {
         AuthUser user = findById(id);
         authUserRepository.delete(user);
+        securityAuditLogger.logUserDeletion(user.getId(), user.getUsername());
     }
 
     @Transactional
     public AuthUser enable(Long id) {
         var user = findById(id);
         user.setEnabled(true);
-        return authUserRepository.save(user);
+        var saved = authUserRepository.save(user);
+        securityAuditLogger.logUserStatusChange(user.getId(), user.getUsername(), true);
+        return saved;
     }
 
     @Transactional
     public AuthUser disable(Long id) {
         var user = findById(id);
         user.setEnabled(false);
-        return authUserRepository.save(user);
+        var saved = authUserRepository.save(user);
+        securityAuditLogger.logUserStatusChange(user.getId(), user.getUsername(), false);
+        return saved;
+
     }
 
     @Transactional
@@ -77,7 +87,12 @@ public class AdminService {
 
         user.getRoles().clear();
         user.getRoles().addAll(roles);
-        return authUserRepository.save(user);
+        var saved = authUserRepository.save(user);
+
+        // Audit log role assignment
+        securityAuditLogger.logRoleChange(user.getId(), user.getUsername(), roles);
+
+        return saved;
     }
 
     private String getCurrentUsername() {
